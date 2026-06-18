@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turnos Médicos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ───────────── AUTH SECTION ───────────── -->
+  <div id="auth-section">
+    <div class="auth-container">
+      <div class="auth-logo">
+        <h1>Turnos Médicos</h1>
+        <p>Sistema de gestión de turnos</p>
+      </div>
+
+      <!-- Login -->
+      <div id="login-view">
+        <h2>Iniciar Sesión</h2>
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="correo@ejemplo.com" autocomplete="email">
+            <span class="field-error" id="login-email-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+            <span class="field-error" id="login-password-error"></span>
+          </div>
+          <div id="login-message" class="form-message hidden"></div>
+          <button type="submit" id="login-btn" class="btn btn-primary btn-full">Ingresar</button>
+        </form>
+        <p class="auth-switch">¿No tenés cuenta? <a href="#" id="go-register">Registrate</a></p>
+      </div>
+
+      <!-- Register -->
+      <div id="register-view" class="hidden">
+        <h2>Crear Cuenta</h2>
+        <form id="register-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-nombre">Nombre</label>
+              <input type="text" id="reg-nombre" placeholder="Juan" autocomplete="given-name">
+              <span class="field-error" id="reg-nombre-error"></span>
+            </div>
+            <div class="form-group">
+              <label for="reg-apellido">Apellido</label>
+              <input type="text" id="reg-apellido" placeholder="Pérez" autocomplete="family-name">
+              <span class="field-error" id="reg-apellido-error"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" placeholder="correo@ejemplo.com" autocomplete="email">
+            <span class="field-error" id="reg-email-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Contraseña</label>
+            <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+            <span class="field-error" id="reg-password-error"></span>
+          </div>
+          <div id="register-message" class="form-message hidden"></div>
+          <button type="submit" id="register-btn" class="btn btn-primary btn-full">Crear cuenta</button>
+        </form>
+        <p class="auth-switch">¿Ya tenés cuenta? <a href="#" id="go-login">Iniciar Sesión</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── DASHBOARD SECTION ───────────── -->
+  <div id="dashboard-section" class="hidden">
+
+    <header class="app-header">
+      <div class="header-inner">
+        <h1 class="header-logo">Turnos Médicos</h1>
+        <div class="header-right">
+          <span id="user-greeting"></span>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+
+      <!-- ── CLIENT DASHBOARD ── -->
+      <div id="client-dashboard" class="hidden">
+        <section class="dash-section">
+
+          <div class="section-header">
+            <h2>Mis Turnos</h2>
+            <button id="new-turno-btn" class="btn btn-primary btn-sm">+ Nuevo Turno</button>
+          </div>
+
+          <!-- New Appointment Form -->
+          <div id="new-turno-form-container" class="card hidden">
+            <h3>Reservar Turno</h3>
+            <form id="new-turno-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="turno-profesional">Profesional</label>
+                  <select id="turno-profesional">
+                    <option value="">Seleccioná un profesional</option>
+                  </select>
+                  <span class="field-error" id="turno-profesional-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="turno-fecha">Fecha y hora</label>
+                  <input type="datetime-local" id="turno-fecha">
+                  <span class="field-error" id="turno-fecha-error"></span>
+                </div>
+              </div>
+              <div id="new-turno-message" class="form-message hidden"></div>
+              <div class="form-actions">
+                <button type="submit" id="new-turno-submit" class="btn btn-primary">Confirmar turno</button>
+                <button type="button" id="cancel-new-turno-btn" class="btn btn-outline">Cancelar</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Appointments Table -->
+          <p id="mis-turnos-loading" class="text-muted">Cargando turnos...</p>
+          <div class="table-wrapper">
+            <table id="mis-turnos-table" class="table hidden">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Profesional</th>
+                  <th>Especialidad</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="mis-turnos-body"></tbody>
+            </table>
+          </div>
+          <p id="mis-turnos-empty" class="text-muted hidden">No tenés turnos registrados.</p>
+          <div id="mis-turnos-message" class="form-message hidden"></div>
+
+        </section>
+      </div>
+
+      <!-- ── ADMIN DASHBOARD ── -->
+      <div id="admin-dashboard" class="hidden">
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-turnos">Turnos</button>
+          <button class="tab-btn" data-tab="tab-profesionales">Profesionales</button>
+          <button class="tab-btn" data-tab="tab-usuarios">Usuarios</button>
+        </div>
+
+        <!-- Tab: Turnos -->
+        <div id="tab-turnos" class="tab-content">
+          <div class="section-header">
+            <h2>Todos los Turnos</h2>
+            <div class="filter-group">
+              <label for="filter-estado">Filtrar:</label>
+              <select id="filter-estado">
+                <option value="">Todos los estados</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Enviado">Enviado</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+          </div>
+          <p id="admin-turnos-loading" class="text-muted">Cargando turnos...</p>
+          <div class="table-wrapper">
+            <table id="admin-turnos-table" class="table hidden">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Profesional</th>
+                  <th>Especialidad</th>
+                  <th>Cliente</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="admin-turnos-body"></tbody>
+            </table>
+          </div>
+          <p id="admin-turnos-empty" class="text-muted hidden">No hay turnos registrados.</p>
+          <div id="admin-turnos-message" class="form-message hidden"></div>
+
+          <!-- Edit Turno Form -->
+          <div id="edit-turno-container" class="card hidden">
+            <h3>Editar Turno</h3>
+            <form id="edit-turno-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="edit-turno-profesional">Profesional</label>
+                  <select id="edit-turno-profesional">
+                    <option value="">Seleccioná un profesional</option>
+                  </select>
+                  <span class="field-error" id="edit-turno-profesional-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="edit-turno-fecha">Fecha y hora</label>
+                  <input type="datetime-local" id="edit-turno-fecha">
+                  <span class="field-error" id="edit-turno-fecha-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="edit-turno-estado">Estado</label>
+                  <select id="edit-turno-estado">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Enviado">Enviado</option>
+                    <option value="Cancelado">Cancelado</option>
+                  </select>
+                </div>
+              </div>
+              <div id="edit-turno-message" class="form-message hidden"></div>
+              <div class="form-actions">
+                <button type="submit" id="edit-turno-submit" class="btn btn-primary">Guardar cambios</button>
+                <button type="button" id="cancel-edit-turno-btn" class="btn btn-outline">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab: Profesionales -->
+        <div id="tab-profesionales" class="tab-content hidden">
+          <div class="section-header">
+            <h2>Profesionales</h2>
+            <button id="new-prof-btn" class="btn btn-primary btn-sm">+ Agregar</button>
+          </div>
+
+          <div id="new-prof-form-container" class="card hidden">
+            <h3>Nuevo Profesional</h3>
+            <form id="new-prof-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="prof-nombre">Nombre</label>
+                  <input type="text" id="prof-nombre" placeholder="Juan">
+                  <span class="field-error" id="prof-nombre-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="prof-apellido">Apellido</label>
+                  <input type="text" id="prof-apellido" placeholder="García">
+                  <span class="field-error" id="prof-apellido-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="prof-especialidad">Especialidad</label>
+                  <select id="prof-especialidad">
+                    <option value="">Seleccioná una especialidad</option>
+                    <option value="Dermatologia">Dermatología</option>
+                    <option value="Pediatria">Pediatría</option>
+                    <option value="Oculista">Oculista</option>
+                    <option value="Dentista">Dentista</option>
+                    <option value="Cardiologia">Cardiología</option>
+                    <option value="Medico Clinico">Médico Clínico</option>
+                  </select>
+                  <span class="field-error" id="prof-especialidad-error"></span>
+                </div>
+              </div>
+              <div id="new-prof-message" class="form-message hidden"></div>
+              <div class="form-actions">
+                <button type="submit" id="new-prof-submit" class="btn btn-primary">Guardar</button>
+                <button type="button" id="cancel-new-prof-btn" class="btn btn-outline">Cancelar</button>
+              </div>
+            </form>
+          </div>
+
+          <p id="profesionales-loading" class="text-muted">Cargando profesionales...</p>
+          <div class="table-wrapper">
+            <table id="profesionales-table" class="table hidden">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Apellido</th>
+                  <th>Especialidad</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="profesionales-body"></tbody>
+            </table>
+          </div>
+          <p id="profesionales-empty" class="text-muted hidden">No hay profesionales registrados.</p>
+          <div id="profesionales-message" class="form-message hidden"></div>
+
+          <!-- Edit Profesional Form -->
+          <div id="edit-prof-container" class="card hidden">
+            <h3>Editar Profesional</h3>
+            <form id="edit-prof-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="edit-prof-nombre">Nombre</label>
+                  <input type="text" id="edit-prof-nombre">
+                  <span class="field-error" id="edit-prof-nombre-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="edit-prof-apellido">Apellido</label>
+                  <input type="text" id="edit-prof-apellido">
+                  <span class="field-error" id="edit-prof-apellido-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="edit-prof-especialidad">Especialidad</label>
+                  <select id="edit-prof-especialidad">
+                    <option value="">Seleccioná una especialidad</option>
+                    <option value="Dermatologia">Dermatología</option>
+                    <option value="Pediatria">Pediatría</option>
+                    <option value="Oculista">Oculista</option>
+                    <option value="Dentista">Dentista</option>
+                    <option value="Cardiologia">Cardiología</option>
+                    <option value="Medico Clinico">Médico Clínico</option>
+                  </select>
+                  <span class="field-error" id="edit-prof-especialidad-error"></span>
+                </div>
+              </div>
+              <div id="edit-prof-message" class="form-message hidden"></div>
+              <div class="form-actions">
+                <button type="submit" id="edit-prof-submit" class="btn btn-primary">Guardar cambios</button>
+                <button type="button" id="cancel-edit-prof-btn" class="btn btn-outline">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab: Usuarios -->
+        <div id="tab-usuarios" class="tab-content hidden">
+          <h2 style="margin-bottom: 1rem;">Usuarios</h2>
+          <p id="usuarios-loading" class="text-muted">Cargando usuarios...</p>
+          <div class="table-wrapper">
+            <table id="usuarios-table" class="table hidden">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Apellido</th>
+                  <th>Email</th>
+                  <th>Rol</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="usuarios-body"></tbody>
+            </table>
+          </div>
+          <p id="usuarios-empty" class="text-muted hidden">No hay usuarios registrados.</p>
+          <div id="usuarios-message" class="form-message hidden"></div>
+
+          <!-- Edit Usuario Form -->
+          <div id="edit-user-container" class="card hidden">
+            <h3>Editar Usuario</h3>
+            <form id="edit-user-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="edit-user-nombre">Nombre</label>
+                  <input type="text" id="edit-user-nombre">
+                  <span class="field-error" id="edit-user-nombre-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="edit-user-apellido">Apellido</label>
+                  <input type="text" id="edit-user-apellido">
+                  <span class="field-error" id="edit-user-apellido-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="edit-user-email">Email</label>
+                  <input type="email" id="edit-user-email">
+                  <span class="field-error" id="edit-user-email-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="edit-user-rol">Rol</label>
+                  <select id="edit-user-rol">
+                    <option value="cliente">Cliente</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+              </div>
+              <div id="edit-user-message" class="form-message hidden"></div>
+              <div class="form-actions">
+                <button type="submit" id="edit-user-submit" class="btn btn-primary">Guardar cambios</button>
+                <button type="button" id="cancel-edit-user-btn" class="btn btn-outline">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
